@@ -19,17 +19,16 @@ PlantVillage pages were not accessible to the research browser, and no specific 
 
 ## Model behavior and limits
 
-- `symptom/3` links a condition to an affected organ and observable sign; `favorable/2` records a broad context clue; `action/2` provides non-chemical IPM actions.
-- `diagnoses(Crop, ObservedSymptoms, Results)` returns candidates ranked by the fraction of that condition’s listed symptoms present in the observation. This score is a **transparent symptom-match score**, not a calibrated probability or MYCIN certainty factor.
-- A single matching symptom can produce a candidate. Treat results as triage prompts: overlapping symptoms, crop variety, growth stage, weather, and laboratory tests are not yet modeled.
+- `symptom/3` links a condition to an affected organ and observable sign; `favorable/2` records a context clue; `action/2` provides non-chemical IPM actions. Compatibility predicates `culture/2`, `symptome/1`, and `condition_favorable/2` expose the terminology used in the project brief.
+- The interactive system combines symptom certainty factors using the MYCIN-style formula documented in `README.md` and implemented in `moteur.pl`. These values are **expert estimates**, not calibrated probabilities.
+- A candidate requires at least one observed symptom. Context and sensitive growth stages can adjust its score, while absent expected symptoms reduce it. Treat results as triage prompts: symptoms may overlap, and laboratory confirmation can be necessary.
 - No pesticide active ingredients, doses, pre-harvest intervals, or legal-use claims are provided. Any chemical intervention must be checked against current ONSSA registration, the product label, crop, target, and local advice.
 - Quarantine or regulated-pest suspicions (including potato cyst nematodes or ToBRFV) should be confirmed and referred to the appropriate Moroccan plant-health service; visual diagnosis alone is insufficient.
 
 ## Run examples (SWI-Prolog)
 
 ```prolog
-?- diagnoses(tomate, [taches_huileuses_feuille, duvet_blanc_face_inferieure], R).
-?- diagnose(pomme_de_terre, [croissance_en_taches_deprimees, jaunissement_fletrissement], R).
-?- recommend(tuta_absoluta, Actions).
+?- [main].
+?- demarrer.
 ```
 

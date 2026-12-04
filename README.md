@@ -9,18 +9,22 @@
 | `questions.pl` | **Nouveau** : textes des questions et descriptions des symptômes |
 | `traitements.pl` | **Nouveau** : traitements conventionnel / biologique, précautions et DAR, cycle de la maladie, observations de départage, alertes réglementaires |
 | `moteur.pl` | **Nouveau** : inférence MYCIN (combinaison, contexte, stade, signes absents, incertitude) |
-| `interface.pl` | **Nouveau** : dialogue console (culture → mode → contexte → organe → symptôme → questions → résultat) |
+| `interface.pl` | Dialogue console guidé (culture → mode → contexte → symptômes → résultat) |
+| `interface_gui.pl` | Interface graphique XPCE verticale et défilante : choix, symptômes, conditions et soumission du diagnostic |
 | `main.pl` | **Nouveau** : point d'entrée |
+| `main_gui.pl` | Point d'entrée de l'interface graphique |
 | `tests.pl` | **Nouveau** : 33 tests automatiques (plunit) |
 
 ## Lancer
 
     cd Expert-Systeme-Project
     swipl main.pl          # le dialogue démarre ; pour recommencer : ?- demarrer.
+    swipl main_gui.pl      # ouvre l'interface graphique XPCE
 
 Tests : `swipl -g run_tests -t halt tests.pl`
 
 Sous Windows, utilisez `swipl-win` (ou `chcp 65001` dans cmd) pour afficher correctement les accents.
+L'interface graphique requiert la bibliothèque XPCE, incluse dans les installations Windows standard de SWI-Prolog.
 
 ## Méthode de calcul (à décrire dans le rapport)
 

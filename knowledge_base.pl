@@ -1,9 +1,10 @@
+:- encoding(utf8).
 /*
-  Expert system starter knowledge base: tomato and potato health problems.
-  Run with SWI-Prolog. Example:
-    ?- diagnose(tomate, [taches_huileuses_feuille, duvet_blanc_face_inferieure], R).
-  Symptom names are atoms; see symptom/3 and examples/0.
-  Management entries are general IPM measures, not pesticide prescriptions.
+  Base de connaissances pour le diagnostic de la tomate et de la pomme de terre.
+  Le dialogue interactif est lance depuis main.pl. Les predicats diagnose/3 et
+  diagnoses/3 ci-dessous sont des utilitaires simples de correspondance des
+  symptomes ; le moteur interactif utilise les facteurs de certitude de moteur.pl.
+  Les actions sont des mesures generales de lutte integree, pas des prescriptions.
 */
 
 :- use_module(library(lists)).
@@ -15,14 +16,14 @@ crop(pomme_de_terre, maraichage).
 % disease(Id, CommonName, Crop, CauseGroup)
 disease(mildiou_tomate, 'Mildiou de la tomate', tomate, oomycete).
 disease(alternariose_tomate, 'Alternariose de la tomate', tomate, champignon).
-disease(oïdium_tomate, 'Oïdium', tomate, champignon).
+disease(oidium_tomate, 'Oïdium', tomate, champignon).
 disease(moisissure_grise, 'Pourriture grise (Botrytis)', tomate, champignon).
 disease(chancres_tige, 'Chancre de tige (Didymella)', tomate, champignon).
 disease(fusariose_tomate, 'Fusariose vasculaire', tomate, champignon).
 disease(mildiou_pomme_de_terre, 'Mildiou de la pomme de terre', pomme_de_terre, oomycete).
 disease(alternariose_pomme_de_terre, 'Alternariose de la pomme de terre', pomme_de_terre, champignon).
 disease(gale_commune, 'Gale commune', pomme_de_terre, bacterie).
-disease(gale_poudreuse, 'Gale poudreuse', pomme_de_terre, champignon).
+disease(gale_poudreuse, 'Gale poudreuse', pomme_de_terre, protiste).
 disease(nematodes_kystes, 'Nématodes à kystes de la pomme de terre', pomme_de_terre, nematode).
 disease(tuta_absoluta, 'Mineuse de la tomate (Tuta absoluta)', tomate, insecte).
 disease(mineuse_feuille, 'Mineuse des feuilles (Liriomyza spp.)', tomate, insecte).
@@ -42,8 +43,8 @@ symptom(mildiou_tomate, fruit, tache_brune_dure_irreguliere).
 symptom(alternariose_tomate, feuille, tache_brune_concentrique).
 symptom(alternariose_tomate, feuille, jaunissement_autour_tache).
 symptom(alternariose_tomate, tige, lesion_sombre_collet).
-symptom(oïdium_tomate, feuille, poudre_blanche_feuille).
-symptom(oïdium_tomate, feuille, jaunissement_feuille).
+symptom(oidium_tomate, feuille, poudre_blanche_feuille).
+symptom(oidium_tomate, feuille, jaunissement_feuille).
 symptom(moisissure_grise, feuille, moisissure_grise_duveteuse).
 symptom(moisissure_grise, tige, chancre_beige_tige).
 symptom(moisissure_grise, fruit, pourriture_molle_grise).
@@ -89,32 +90,48 @@ symptom(carence_calcique, fruit, necrose_apicale).
 symptom(eclatement_fruits, fruit, fissures_radiales_ou_concentriques).
 
 % favorable(Disease, Context)
+% Une condition = un atome simple = une question posable a l'utilisateur
+% (les anciennes conditions composees ont ete separees).
 favorable(mildiou_tomate, humidite_foliaire_prolongee).
-favorable(mildiou_tomate, temps_frais_humide).
-favorable(alternariose_tomate, alternance_humidite_et_chaleur).
-favorable(oïdium_tomate, forte_humidite_ambiante).
-favorable(moisissure_grise, humidite_elevee_et_aeration_faible).
+favorable(mildiou_tomate, temps_frais).
+favorable(mildiou_tomate, temps_humide).
+favorable(alternariose_tomate, alternance_humide_sec).
+favorable(alternariose_tomate, temps_chaud).
+favorable(oidium_tomate, forte_humidite_ambiante).
+favorable(moisissure_grise, forte_humidite_ambiante).
+favorable(moisissure_grise, aeration_faible).
 favorable(chancres_tige, saison_fraiche_humide).
-favorable(fusariose_tomate, sol_contamine_et_temperature_chaude).
-favorable(mildiou_pomme_de_terre, humidite_foliaire_et_nuits_fraiches).
-favorable(alternariose_pomme_de_terre, chaleur_et_stress_plante).
-favorable(gale_commune, sol_sec_pendant_tuberisation).
-favorable(gale_poudreuse, sol_humide_frais).
-favorable(nematodes_kystes, sol_contamine_et_rotation_courte).
-favorable(tuta_absoluta, presence_plantes_hotes_et_temperature_douce).
-favorable(mineuse_feuille, presence_adultes_et_temperature_douce).
-favorable(pucerons, pousse_tendre_et_temps_doux).
-favorable(aleurodes, temps_chaud_et_culture_abritee).
-favorable(acariens, temps_chaud_sec).
-favorable(virus_enroulement_tomate, presence_aleurodes_vecteurs).
-favorable(tobrfv, semences_plants_outils_contamines).
-favorable(carence_calcique, irrigation_irreguliere_et_croissance_rapide).
-favorable(eclatement_fruits, alternance_secheresse_et_apport_eau_abondant).
+favorable(fusariose_tomate, sol_contamine).
+favorable(fusariose_tomate, temps_chaud).
+favorable(mildiou_pomme_de_terre, humidite_foliaire_prolongee).
+favorable(mildiou_pomme_de_terre, nuits_fraiches).
+favorable(alternariose_pomme_de_terre, temps_chaud).
+favorable(alternariose_pomme_de_terre, stress_plante).
+favorable(gale_commune, sol_sec).
+favorable(gale_poudreuse, sol_humide).
+favorable(gale_poudreuse, temps_frais).
+favorable(nematodes_kystes, sol_contamine).
+favorable(nematodes_kystes, rotation_courte).
+favorable(tuta_absoluta, presence_plantes_hotes).
+favorable(tuta_absoluta, temps_doux).
+favorable(mineuse_feuille, presence_adultes).
+favorable(mineuse_feuille, temps_doux).
+favorable(pucerons, pousse_tendre).
+favorable(pucerons, temps_doux).
+favorable(aleurodes, temps_chaud).
+favorable(aleurodes, culture_abritee).
+favorable(acariens, temps_chaud).
+favorable(acariens, temps_sec).
+favorable(virus_enroulement_tomate, presence_aleurodes).
+favorable(tobrfv, materiel_contamine).
+favorable(carence_calcique, irrigation_irreguliere).
+favorable(carence_calcique, croissance_rapide).
+favorable(eclatement_fruits, secheresse_puis_arrosage_abondant).
 
 % action(Disease, IntegratedManagement)
 action(mildiou_tomate, [retirer_et_detruire_organes_atteints, reduire_mouillage_foliaire, aerer_la_culture, utiliser_variete_adaptee, demander_conseil_local_si_progression]).
 action(alternariose_tomate, [enlever_residus_infectes, rotation_hors_solanacees, eviter_arrosage_sur_feuillage, surveiller_bas_de_culture]).
-action(oïdium_tomate, [retirer_feuilles_tres_atteintes, aerer_la_culture, limiter_exces_d_azote, verifier_diagnostic]).
+action(oidium_tomate, [retirer_feuilles_tres_atteintes, aerer_la_culture, limiter_exces_d_azote, verifier_diagnostic]).
 action(moisissure_grise, [enlever_tissus_morts_et_fruits_pourris, aerer_serre, eviter_blessures_et_mouillage_prolonge]).
 action(chancres_tige, [eliminer_debris_et_tuteurs_contamines, pratiquer_rotation, desinfecter_outils, eviter_blessures]).
 action(fusariose_tomate, [utiliser_varietes_resistantes, rotation_longue, solarisation_si_adaptee, confirmer_par_analyse_si_fletrissement]).
@@ -153,4 +170,10 @@ problem_summary(Disease, Name, Crop, Group) :- disease(Disease,Name,Crop,Group).
 examples :-
     diagnose(tomate, [taches_huileuses_feuille,duvet_blanc_face_inferieure], R), writeln(R),
     recommend(mildiou_tomate, A), writeln(A).
+
+% Noms de predicats de l'enonce (compatibilite) : culture/2, symptome/1,
+% condition_favorable/2. Ils sont derives des faits ci-dessus.
+culture(C, Type) :- crop(C, Type).
+symptome(S) :- symptom(_, _, S).
+condition_favorable(D, C) :- favorable(D, C).
 
